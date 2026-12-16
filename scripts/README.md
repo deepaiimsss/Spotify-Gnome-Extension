@@ -1,27 +1,10 @@
-# Lyrics Helper
+# Lyrics provider
 
-This directory contains the optional Python-based lyrics retrieval helper used during development.
+The public extension fetches lyrics directly from the LRCLIB API using GNOME's Soup HTTP client.
 
-## Current implementation
+- No Python helper is required.
+- No Spotify session cookie (`sp_dc`) is used.
+- No Spotify API key or user login is required.
+- Synchronized LRC lyrics are preferred; plain lyrics are shown with approximate timing when synced lyrics are unavailable.
 
-- Uses SpotifyScraper.
-- Accepts a Spotify track ID.
-- Returns lyrics in JSON format.
-- Uses synchronized lyric timestamps when available.
-
-## Requirements
-
-- Python 3.11+
-- SpotifyScraper 3.9.2
-
-## Security
-
-The current development implementation relies on an authenticated Spotify session cookie (`sp_dc`).
-
-**Never commit session cookies, passwords, or other authentication credentials.**
-
-## Distribution status
-
-This helper is currently under development and is not yet approved or finalized for public distribution.
-
-A supported and permission-compliant lyrics retrieval method must be established before release.
+The personal SpotifyScraper helper is intentionally not part of this public repository. Do not add personal helper paths, session cookies, or credentials to this project.
