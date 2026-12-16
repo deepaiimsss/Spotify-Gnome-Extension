@@ -1,2 +1,0 @@
-# No Python dependencies are required by the public GNOME extension.
-# Lyrics are fetched directly from LRCLIB using GNOME's Soup API.
