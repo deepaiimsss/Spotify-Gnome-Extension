@@ -1,5 +1,5 @@
 {
-  "uuid": "spotify-demo@deep",
+  "uuid": "spotify-companion@deeptech",
   "name": "Spotify GNOME Extension",
   "description": "A feature-rich GNOME Shell extension for Spotify playback controls, track information, album artwork, and synchronized lyrics.",
   "shell-version": ["51"]
