@@ -62,12 +62,16 @@ export const LyricsManager = {
         if (entry.plainLyrics) {
             const rows = entry.plainLyrics
                 .split('\n')
-                .map(line => line.trim());
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (!rows.length)
+                return null;
 
             const total = duration > 0 ? duration : 200;
 
             const lines = rows.map((text, i) => ({
-                t: i * total / rows.length,
+                t: rows.length === 1 ? 0 : i * total / rows.length,
                 text,
             }));
 
@@ -138,9 +142,22 @@ export const LyricsManager = {
 
             const [, contents] = file.load_contents(null);
 
-            return JSON.parse(
+            const data = JSON.parse(
                 new TextDecoder().decode(contents)
             );
+
+            if (
+                !data ||
+                !Array.isArray(data.lines) ||
+                !data.lines.every(line =>
+                    Number.isFinite(line.t) &&
+                    typeof line.text === 'string'
+                )
+            ) {
+                return null;
+            }
+
+            return data;
         } catch (e) {
             return null;
         }
@@ -175,7 +192,7 @@ export const LyricsManager = {
 
         message.get_request_headers().append(
             'User-Agent',
-            'spotify-demo-gnome-extension (personal use)'
+            'Spotify-GNOME-Extension/1.0 (+https://github.com/deepaiimsss/Spotify-Gnome-Extension)'
         );
 
         this._session.send_and_read_async(
