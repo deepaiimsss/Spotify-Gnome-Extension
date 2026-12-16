@@ -2,6 +2,10 @@
 *.backup
 *.before-sync-removal
 
+# Generated extension packages and archives
+*.shell-extension.zip
+*.zip
+
 # Python
 __pycache__/
 *.py[cod]
