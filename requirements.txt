@@ -1,2 +1,2 @@
-# Python dependency for the optional lyrics helper
-spotifyscraper==3.9.2
+# No Python dependencies are required by the public GNOME extension.
+# Lyrics are fetched directly from LRCLIB using GNOME's Soup API.
