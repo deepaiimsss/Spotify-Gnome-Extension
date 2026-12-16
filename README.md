@@ -58,6 +58,19 @@ gnome-extensions enable spotify-demo@deep
 
 Log out and back in if your GNOME session does not reload the extension cleanly.
 
+## Tests
+
+The lyric parser has a small Node.js test suite. Node.js is only needed for
+development tests; it is not a runtime dependency of the GNOME extension.
+
+Run the tests with:
+
+```bash
+npm test
+```
+
+GitHub Actions runs the same tests on pushes and pull requests.
+
 ## Development
 
 The extension is written in JavaScript using GNOME Shell's GJS and GObject Introspection APIs. There is no Node.js build step.
