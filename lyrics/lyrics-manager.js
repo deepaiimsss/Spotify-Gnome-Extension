@@ -50,6 +50,7 @@ export const LyricsManager = {
             if (lines.length) {
                 return {
                     approx: false,
+                    source: 'lrclib',
                     lines,
                     offset: this._parseLrcOffset(entry.syncedLyrics),
                     diff: Math.abs(
@@ -77,6 +78,7 @@ export const LyricsManager = {
 
             return {
                 approx: true,
+                source: 'lrclib',
                 lines,
                 offset: 0,
                 diff: Math.abs(
@@ -362,6 +364,7 @@ export const LyricsManager = {
 
         this._lyrics = data;
         this._lyricsState = data ? 'ready' : 'none';
+        this._setLyricsSource(data?.source ?? 'lrclib');
 
         if (!data) {
             this._showLyricsMessage(
