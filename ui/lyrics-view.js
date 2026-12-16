@@ -37,6 +37,41 @@ export const LyricsView = {
             style: `spacing: 8px; width: ${W}px;`,
         });
 
+        // Compact lyrics header with a source badge, matching the
+        // clean title-left / provider-right layout.
+        const lyricsHeader = new St.BoxLayout({
+            style: `width: ${W}px; spacing: 8px;`,
+        });
+
+        const lyricsTitle = new St.BoxLayout({
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            style: 'spacing: 7px;',
+        });
+
+        lyricsTitle.add_child(new St.Label({
+            text: '♫',
+            y_align: Clutter.ActorAlign.CENTER,
+            style: `color: ${GREEN}; font-size: 120%;`,
+        }));
+
+        lyricsTitle.add_child(new St.Label({
+            text: 'Lyrics',
+            y_align: Clutter.ActorAlign.CENTER,
+            style: `color: ${TEXT_MAIN}; font-weight: bold; font-size: 105%;`,
+        }));
+
+        lyricsHeader.add_child(lyricsTitle);
+
+        this._lyricsSourceBadge = new St.Label({
+            text: 'LRCLIB',
+            y_align: Clutter.ActorAlign.CENTER,
+            style: `color: ${GREEN}; background-color: rgba(30, 215, 96, 0.12); border-radius: 10px; padding: 3px 9px; font-size: 80%;`,
+        });
+
+        lyricsHeader.add_child(this._lyricsSourceBadge);
+        box.add_child(lyricsHeader);
+
         const opacities = [90, 170, 255, 170, 90];
         const mid = Math.floor(LYRIC_ROWS / 2);
 
@@ -124,6 +159,9 @@ export const LyricsView = {
 
     _setLyricsSource(source) {
         this._lyricsSource = source === 'spotify' ? 'spotify' : 'lrclib';
+        this._lyricsSourceBadge?.set_text(
+            this._lyricsSource === 'spotify' ? 'Spotify' : 'LRCLIB'
+        );
         if (this._offsetRow) {
             if (this._lyricsSource === 'lrclib')
                 this._offsetRow.show();
