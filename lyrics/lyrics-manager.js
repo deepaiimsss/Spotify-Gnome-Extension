@@ -267,6 +267,7 @@ export const LyricsManager = {
             return;
         }
 
+        this._setLyricsSource('spotify');
         const key = this._lyricsKey;
         this._lyricsCancel?.cancel();
         const cancel = new Gio.Cancellable();
