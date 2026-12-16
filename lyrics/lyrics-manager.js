@@ -272,7 +272,7 @@ export const LyricsManager = {
         const cancel = new Gio.Cancellable();
         this._lyricsCancel = cancel;
         this._lyricsState = 'loading';
-        this._showLyricsMessage('Spotify Scraper se lyrics laa raha hai...');
+        this._showLyricsMessage('Loading lyrics...');
 
         SpotifyLyricsProvider._fetchSpotifyLyrics(trackId, cancel, (error, data) => {
             if (cancel.is_cancelled() || !this._button || key !== this._lyricsKey)
@@ -305,7 +305,7 @@ export const LyricsManager = {
             return;
         }
 
-        this._showLyricsMessage('Lyrics dhundh raha hoon...');
+        this._showLyricsMessage('Loading lyrics...');
 
         this._lyricsCancel?.cancel();
         const cancel = new Gio.Cancellable();
