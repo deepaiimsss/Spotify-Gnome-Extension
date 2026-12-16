@@ -27,14 +27,29 @@ LRCLIB works without Python or Spotify credentials. The optional Spotify Scraper
 
 ## Installation
 
-Clone the repository:
+### Requirements
+
+- A Linux desktop running GNOME Shell.
+- Spotify Desktop installed and running.
+- `git` and the GNOME Shell extension tools (`gnome-extensions`).
+
+On Debian-based systems (including Kali and Ubuntu), install Git if needed:
+
+```bash
+sudo apt update
+sudo apt install git
+```
+
+### Install from GitHub
+
+1. Open a terminal and clone this repository:
 
 ```bash
 git clone https://github.com/deepaiimsss/Spotify-Gnome-Extension.git
 cd Spotify-Gnome-Extension
 ```
 
-Package the extension, including its source modules:
+2. Build the extension ZIP. The extra source directories must be included:
 
 ```bash
 gnome-extensions pack --force \
@@ -43,24 +58,49 @@ gnome-extensions pack --force \
   --extra-source=lyrics
 ```
 
-Install and enable it:
+3. Install the generated ZIP and enable the extension:
 
 ```bash
 gnome-extensions install --force spotify-demo@deep.shell-extension.zip
 gnome-extensions enable spotify-demo@deep
 ```
 
-If the extension was already installed, disable it before replacing the package:
+4. **Log out of your GNOME desktop session, then log back in.** This ensures GNOME Shell loads the newly installed extension code. After logging back in, open Spotify and play a track.
+
+5. Open the extension preferences to configure it:
+
+```bash
+gnome-extensions prefs spotify-demo@deep
+```
+
+If the preferences window reports that it is already open, close the existing Preferences window and run the command again.
+
+### Updating the extension
+
+Run these commands from the cloned repository whenever you want to install the latest code:
+
+```bash
+cd Spotify-Gnome-Extension
+git pull
+gnome-extensions disable spotify-demo@deep
+gnome-extensions pack --force \
+  --extra-source=core \
+  --extra-source=ui \
+  --extra-source=lyrics
+gnome-extensions install --force spotify-demo@deep.shell-extension.zip
+gnome-extensions enable spotify-demo@deep
+```
+
+Then **log out and log back in** to reload the updated extension.
+
+### Uninstalling
 
 ```bash
 gnome-extensions disable spotify-demo@deep
-gnome-extensions install --force spotify-demo@deep.shell-extension.zip
-gnome-extensions enable spotify-demo@deep
+gnome-extensions uninstall spotify-demo@deep
 ```
 
-**Important: After installing or updating the extension, log out of your Kali/GNOME desktop session and log back in before testing lyrics.** This refreshes the GNOME Shell session so the updated extension and lyrics provider are loaded. Simply closing and reopening Preferences may not be enough. After logging back in, open Spotify, play a track, and check the lyrics panel. If you use Spotify Scraper, make sure GNOME Keyring is unlocked so the saved `sp_dc` cookie can be read.
-
-If the extension still does not reload cleanly, disable and re-enable it, then log out and back in.
+The commands above install the extension from this GitHub source repository. This project is not currently distributed through the GNOME Extensions website, so it will not appear in that website's search until it is separately submitted and approved.
 
 ## Optional Spotify Scraper setup
 
