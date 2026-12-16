@@ -58,7 +58,9 @@ gnome-extensions install --force spotify-demo@deep.shell-extension.zip
 gnome-extensions enable spotify-demo@deep
 ```
 
-Log out and back in if your GNOME session does not reload the extension cleanly.
+**Important: After installing or updating the extension, log out of your Kali/GNOME desktop session and log back in before testing lyrics.** This refreshes the GNOME Shell session so the updated extension and lyrics provider are loaded. Simply closing and reopening Preferences may not be enough. After logging back in, open Spotify, play a track, and check the lyrics panel. If you use Spotify Scraper, make sure GNOME Keyring is unlocked so the saved `sp_dc` cookie can be read.
+
+If the extension still does not reload cleanly, disable and re-enable it, then log out and back in.
 
 ## Optional Spotify Scraper setup
 
