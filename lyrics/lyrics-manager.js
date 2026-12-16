@@ -88,32 +88,6 @@ export const LyricsManager = {
         return null;
     },
 
-    _pickBest(results, duration) {
-        if (!Array.isArray(results))
-            return null;
-
-        const usable = results.filter(r => {
-            if (r.instrumental || !(r.syncedLyrics || r.plainLyrics))
-                return false;
-
-            if (duration > 0 && typeof r.duration === 'number')
-                return Math.abs(r.duration - duration) <= 15;
-
-            return true;
-        });
-
-        if (!usable.length)
-            return null;
-
-        const score = r =>
-            (r.syncedLyrics ? 0 : 1000) +
-            Math.abs((r.duration ?? duration) - duration);
-
-        usable.sort((a, b) => score(a) - score(b));
-
-        return usable[0];
-    },
-
     _lyricsCacheFile(key) {
         const dir = GLib.build_filenamev([
             GLib.get_user_cache_dir(),
