@@ -1,6 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Soup from 'gi://Soup?version=3.0';
+import {SpotifyLyricsProvider} from './spotify-provider.js';
 
 import {
     cleanTitle,
@@ -248,6 +249,46 @@ export const LyricsManager = {
     },
 
     _fetchLyrics() {
+        const match = this._trackUrl?.match(/track\/([A-Za-z0-9]{22})/);
+        const trackId = match?.[1];
+        const config = (() => {
+            try {
+                const file = Gio.File.new_for_path(GLib.build_filenamev([
+                    GLib.get_user_config_dir(), 'spotify-demo', 'lyrics-provider.json'
+                ]));
+                const [, bytes] = file.load_contents(null);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (_) { return {provider: 'lrclib'}; }
+        })();
+
+        if (config.provider !== 'spotify' || !trackId) {
+            this._setLyricsSource('lrclib');
+            this._fetchLrclibLyrics();
+            return;
+        }
+
+        const key = this._lyricsKey;
+        this._lyricsCancel?.cancel();
+        const cancel = new Gio.Cancellable();
+        this._lyricsCancel = cancel;
+        this._lyricsState = 'loading';
+        this._showLyricsMessage('Spotify Scraper se lyrics laa raha hai...');
+
+        SpotifyLyricsProvider._fetchSpotifyLyrics(trackId, cancel, (error, data) => {
+            if (cancel.is_cancelled() || !this._button || key !== this._lyricsKey)
+                return;
+            if (error) {
+                console.warn(`spotify-demo: Spotify Scraper unavailable; falling back to LRCLIB: ${error.message}`);
+                this._setLyricsSource('lrclib');
+                this._fetchLrclibLyrics();
+                return;
+            }
+            this._writeLyricsCache(key, data);
+            this._lyricsDone(key, data);
+        });
+    },
+
+    _fetchLrclibLyrics() {
         const meta = this._lyricsMeta;
         const key = this._lyricsKey;
 
