@@ -236,12 +236,34 @@ export const MenuBuilder = {
         hit.add_child(this._fill);
         hit.add_child(this._knob);
 
-        hit.connect('button-press-event', (actor, event) => {
+        const seekFromEvent = (actor, event) => {
             const [x] = event.get_coords();
             const [actorX] = actor.get_transformed_position();
-
             this._seek((x - actorX) / W);
+        };
 
+        hit.connect('button-press-event', (actor, event) => {
+            if (event.get_button() !== 1)
+                return Clutter.EVENT_PROPAGATE;
+
+            this._progressDragging = true;
+            seekFromEvent(actor, event);
+            return Clutter.EVENT_STOP;
+        });
+
+        hit.connect('motion-event', (actor, event) => {
+            if (!this._progressDragging)
+                return Clutter.EVENT_PROPAGATE;
+
+            seekFromEvent(actor, event);
+            return Clutter.EVENT_STOP;
+        });
+
+        hit.connect('button-release-event', (_actor, event) => {
+            if (event.get_button() !== 1 || !this._progressDragging)
+                return Clutter.EVENT_PROPAGATE;
+
+            this._progressDragging = false;
             return Clutter.EVENT_STOP;
         });
 
