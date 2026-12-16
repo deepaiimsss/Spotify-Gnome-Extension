@@ -1,0 +1,2 @@
+# Python dependency for the optional lyrics helper
+spotifyscraper==3.9.2
