@@ -63,13 +63,16 @@ gnome-extensions pack --force \
   --extra-source=lyrics
 ```
 
-3. If you are upgrading from the old extension ID, remove that old installation, then install and enable the new UUID:
+3. **Only if you are upgrading from the old `spotify-demo@deep` ID**, remove the old installation:
 
 ```bash
-# Only needed when migrating from spotify-demo@deep
 gnome-extensions disable spotify-demo@deep
 gnome-extensions uninstall spotify-demo@deep
+```
 
+4. Install the generated ZIP and enable the new extension:
+
+```bash
 gnome-extensions install --force spotify-companion@deeptech.shell-extension.zip
 gnome-extensions enable spotify-companion@deeptech
 ```
