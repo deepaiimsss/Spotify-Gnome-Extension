@@ -74,15 +74,16 @@ export const LyricsSync = {
         if (!this._lyricsNote || !this._lyrics)
             return;
 
-        let note = '';
+        const details = [];
+        details.push(`Source: ${(this._lyrics.source ?? 'lrclib').toUpperCase()}`);
 
         if (this._lyrics.approx) {
-            note = 'Timing andaza hai (synced lyrics nahi mile)';
+            details.push('Timing andaza hai (synced lyrics nahi mile)');
         } else if ((this._lyrics.diff ?? 0) > 2) {
-            note = `Doosra version ho sakta hai (${Math.round(this._lyrics.diff)}s farak)`;
+            details.push(`Doosra version ho sakta hai (${Math.round(this._lyrics.diff)}s farak)`);
         }
 
-        this._lyricsNote.set_text(note);
+        this._lyricsNote.set_text(details.join(' · '));
 
         const user = this._lyrics.user ?? 0;
 
