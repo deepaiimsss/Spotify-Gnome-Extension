@@ -42,6 +42,11 @@ sudo apt install git
 
 ### Install from GitHub
 
+The extension ID (UUID) is `spotify-companion@deeptech`.
+
+**If you previously installed the old `spotify-demo@deep` ID:** after building the new ZIP, disable and uninstall the old extension before enabling the new one. Your lyrics-provider configuration and GNOME Keyring cookie are stored separately and are not removed by uninstalling the old extension.
+
+
 1. Open a terminal and clone this repository:
 
 ```bash
@@ -58,11 +63,15 @@ gnome-extensions pack --force \
   --extra-source=lyrics
 ```
 
-3. Install the generated ZIP and enable the extension:
+3. If you are upgrading from the old extension ID, remove that old installation, then install and enable the new UUID:
 
 ```bash
-gnome-extensions install --force spotify-demo@deep.shell-extension.zip
-gnome-extensions enable spotify-demo@deep
+# Only needed when migrating from spotify-demo@deep
+gnome-extensions disable spotify-demo@deep
+gnome-extensions uninstall spotify-demo@deep
+
+gnome-extensions install --force spotify-companion@deeptech.shell-extension.zip
+gnome-extensions enable spotify-companion@deeptech
 ```
 
 4. **Log out of your GNOME desktop session, then log back in.** This ensures GNOME Shell loads the newly installed extension code. After logging back in, open Spotify and play a track.
@@ -70,7 +79,7 @@ gnome-extensions enable spotify-demo@deep
 5. Open the extension preferences to configure it:
 
 ```bash
-gnome-extensions prefs spotify-demo@deep
+gnome-extensions prefs spotify-companion@deeptech
 ```
 
 If the preferences window reports that it is already open, close the existing Preferences window and run the command again.
@@ -82,13 +91,13 @@ Run these commands from the cloned repository whenever you want to install the l
 ```bash
 cd Spotify-Gnome-Extension
 git pull
-gnome-extensions disable spotify-demo@deep
+gnome-extensions disable spotify-companion@deeptech
 gnome-extensions pack --force \
   --extra-source=core \
   --extra-source=ui \
   --extra-source=lyrics
-gnome-extensions install --force spotify-demo@deep.shell-extension.zip
-gnome-extensions enable spotify-demo@deep
+gnome-extensions install --force spotify-companion@deeptech.shell-extension.zip
+gnome-extensions enable spotify-companion@deeptech
 ```
 
 Then **log out and log back in** to reload the updated extension.
@@ -96,8 +105,8 @@ Then **log out and log back in** to reload the updated extension.
 ### Uninstalling
 
 ```bash
-gnome-extensions disable spotify-demo@deep
-gnome-extensions uninstall spotify-demo@deep
+gnome-extensions disable spotify-companion@deeptech
+gnome-extensions uninstall spotify-companion@deeptech
 ```
 
 The commands above install the extension from this GitHub source repository. This project is not currently distributed through the GNOME Extensions website, so it will not appear in that website's search until it is separately submitted and approved.
@@ -159,7 +168,7 @@ Inspect recent GNOME Shell logs:
 
 ```bash
 journalctl -b --since "5 minutes ago" --no-pager \
-  | grep -iE 'spotify-demo|lyrics|JS ERROR|TypeError|ReferenceError'
+  | grep -iE 'spotify-companion|lyrics|JS ERROR|TypeError|ReferenceError'
 ```
 
 Check that Spotify is exposing its MPRIS player:
