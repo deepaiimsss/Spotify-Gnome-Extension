@@ -300,7 +300,7 @@ export const LyricsManager = {
         this._lyricsState = 'loading';
 
         const cached = this._readLyricsCache(key);
-        if (cached) {
+        if (cached && cached.source !== 'spotify') {
             this._lyricsDone(key, cached);
             return;
         }
