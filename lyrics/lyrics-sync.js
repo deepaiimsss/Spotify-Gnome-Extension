@@ -75,8 +75,6 @@ export const LyricsSync = {
             return;
 
         const details = [];
-        details.push(`Source: ${(this._lyrics.source ?? 'lrclib').toUpperCase()}`);
-
         if (this._lyrics.approx) {
             details.push('Timing andaza hai (synced lyrics nahi mile)');
         } else if ((this._lyrics.diff ?? 0) > 2) {
