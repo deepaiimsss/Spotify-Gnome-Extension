@@ -3,6 +3,8 @@ import GLib from 'gi://GLib';
 
 const W = 340;
 const KNOB = 14;
+const SEEK_SETTLE_US = 1500000;
+const SEEK_STALE_TOLERANCE_US = 1500000;
 
 const BUS_NAME = 'org.mpris.MediaPlayer2.spotify';
 
@@ -49,6 +51,9 @@ export const ProgressBar = {
         if (!this._proxy)
             return;
 
+        // Ignore replies from requests started before the latest seek.
+        const seekGeneration = this._seekGeneration ?? 0;
+
         Gio.DBus.session.call(
             BUS_NAME,
             '/org/mpris/MediaPlayer2',
@@ -70,6 +75,9 @@ export const ProgressBar = {
                     const reply = conn.call_finish(res);
                     const position = reply.deepUnpack()[0].deepUnpack();
 
+                    if (seekGeneration !== (this._seekGeneration ?? 0))
+                        return;
+
                     this._showProgress(position);
                 } catch (e) {
                     // Spotify closed or position unavailable.
@@ -81,6 +89,21 @@ export const ProgressBar = {
     _showProgress(position) {
         if (!this._button || !this._fill)
             return;
+
+        // MPRIS may briefly report the pre-seek position. Keep the
+        // optimistic target visible until Spotify has caught up.
+        if (this._seekPendingAt) {
+            const elapsed = GLib.get_monotonic_time() - this._seekPendingAt;
+            if (elapsed < SEEK_SETTLE_US &&
+                Math.abs(position - this._seekTarget) > SEEK_STALE_TOLERANCE_US) {
+                return;
+            }
+
+            if (elapsed >= SEEK_SETTLE_US)
+                this._seekPendingAt = 0;
+            else
+                this._seekPendingAt = 0;
+        }
 
         const ratio = this._length > 0
             ? Math.max(0, Math.min(position / this._length, 1))
@@ -116,9 +139,11 @@ export const ProgressBar = {
         const clamped = Math.max(0, Math.min(ratio, 1));
         const position = Math.round(clamped * this._length);
 
-        this._proxy.SetPositionRemote(this._trackId, position);
+        this._seekGeneration = (this._seekGeneration ?? 0) + 1;
+        this._seekTarget = position;
+        this._seekPendingAt = GLib.get_monotonic_time();
 
+        this._proxy.SetPositionRemote(this._trackId, position);
         this._showProgress(position);
     },
 };
-
