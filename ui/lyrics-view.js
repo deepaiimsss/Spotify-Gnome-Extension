@@ -70,6 +70,9 @@ export const LyricsView = {
         });
 
         lyricsHeader.add_child(this._lyricsSourceBadge);
+        // Keep the title and provider badge aligned, slightly higher
+        // within the lyrics area for a cleaner visual balance.
+        lyricsHeader.translation_y = -12;
         box.add_child(lyricsHeader);
 
         const opacities = [90, 170, 255, 170, 90];
