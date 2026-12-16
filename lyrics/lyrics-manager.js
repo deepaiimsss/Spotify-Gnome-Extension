@@ -263,125 +263,106 @@ export const LyricsManager = {
             return;
         }
 
-        const match = this._trackUrl?.match(
-            /track\/([A-Za-z0-9]{22})/
-        );
-
-        const trackId = match?.[1];
-
-        if (!trackId) {
-            this._lyricsState = 'idle';
-            this._showLyricsMessage('Spotify Track ID nahi mila');
-            return;
-        }
-
-        this._lyricsCancel?.cancel();
-
-        const cancel = new Gio.Cancellable();
-        this._lyricsCancel = cancel;
         this._lyricsState = 'loading';
 
         const cached = this._readLyricsCache(key);
-
         if (cached) {
             this._lyricsDone(key, cached);
             return;
         }
 
-        this._showLyricsMessage('Spotify lyrics dhundh raha hoon...');
+        this._showLyricsMessage('Lyrics dhundh raha hoon...');
 
-        try {
-            const helperPath = GLib.build_filenamev([
-                this.path,
-                'scripts',
-                'spotify-lyrics-helper',
-            ]);
+        this._lyricsCancel?.cancel();
+        const cancel = new Gio.Cancellable();
+        this._lyricsCancel = cancel;
 
-            const proc = Gio.Subprocess.new(
-                [helperPath, trackId],
-                Gio.SubprocessFlags.STDOUT_PIPE |
-                Gio.SubprocessFlags.STDERR_PIPE
-            );
+        const duration = Math.round(this._length / 1000000);
+        const titles = this._titleVariants(meta.title);
 
-            proc.communicate_utf8_async(
-                null,
-                cancel,
-                (source, result) => {
-                    if (cancel.is_cancelled() ||
-                        !this._button ||
-                        key !== this._lyricsKey)
-                        return;
+        const query = pairs => pairs
+            .filter(([, v]) => v)
+            .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+            .join('&');
 
-                    try {
-                        const [ok, stdout, stderr] =
-                            source.communicate_utf8_finish(result);
+        const queue = [
+            'https://lrclib.net/api/get?' + query([
+                ['track_name', titles[0]],
+                ['artist_name', meta.artist],
+                ['album_name', meta.album],
+                ['duration', duration || ''],
+            ]),
+        ];
 
-                        if (!ok || !source.get_successful()) {
-                            console.error(
-                                `spotify-demo: SpotifyScraper failed: ${stderr || 'Unknown error'}`
-                            );
-
-                            this._lyricsState = 'idle';
-
-                            this._showLyricsMessage(
-                                'Spotify lyrics fetch nahi ho paaya'
-                            );
-
-                            return;
-                        }
-
-                        const json = JSON.parse(stdout);
-
-                        const lines = (json.lines ?? [])
-                            .filter(line =>
-                                typeof line.start_ms === 'number' &&
-                                typeof line.text === 'string'
-                            )
-                            .map(line => ({
-                                t: line.start_ms / 1000,
-                                text: line.text,
-                            }));
-
-                        if (!lines.length) {
-                            this._lyricsDone(key, null);
-                            return;
-                        }
-
-                        const data = {
-                            approx: false,
-                            lines,
-                            offset: 0,
-                            diff: 0,
-                        };
-
-                        this._writeLyricsCache(key, data);
-                        this._lyricsDone(key, data);
-
-                    } catch (e) {
-                        console.error(
-                            `spotify-demo: lyrics processing failed: ${e.message}`
-                        );
-
-                        this._lyricsState = 'idle';
-
-                        this._showLyricsMessage(
-                            'Lyrics process karne mein error'
-                        );
-                    }
-                }
-            );
-
-        } catch (e) {
-            console.error(
-                `spotify-demo: could not start SpotifyScraper: ${e.message}`
-            );
-
-            this._lyricsState = 'idle';
-
-            this._showLyricsMessage(
-                'SpotifyScraper start nahi hua'
-            );
+        for (const t of titles) {
+            queue.push('https://lrclib.net/api/search?' + query([
+                ['track_name', t],
+                ['artist_name', meta.artist],
+            ]));
         }
+
+        queue.push('https://lrclib.net/api/search?' + query([
+            ['q', `${titles[titles.length - 1]} ${meta.artist ?? ''}`.trim()],
+        ]));
+
+        const pool = [];
+        let index = 0;
+        let failed = 0;
+
+        const done = () => {
+            if (cancel.is_cancelled() || !this._button)
+                return;
+
+            const best = this._rankCandidates(pool, duration, meta.album);
+            const data = this._lyricsFromEntry(best, duration);
+
+            if (data)
+                this._writeLyricsCache(key, data);
+
+            if (!data && failed === queue.length && key === this._lyricsKey) {
+                this._lyricsState = 'idle';
+                this._showLyricsMessage('Lyrics nahi aa paaye (net check karo)');
+                return;
+            }
+
+            this._lyricsDone(key, data);
+        };
+
+        const next = () => {
+            if (cancel.is_cancelled() || !this._button)
+                return;
+
+            if (index >= queue.length) {
+                done();
+                return;
+            }
+
+            this._lrcRequest(queue[index++], cancel, (err, json) => {
+                if (cancel.is_cancelled() || !this._button)
+                    return;
+
+                if (err) {
+                    failed++;
+                    console.error(`spotify-demo: lyrics request failed: ${err.message}`);
+                } else if (Array.isArray(json)) {
+                    pool.push(...json);
+                } else if (json && typeof json === 'object' && !json.statusCode) {
+                    pool.push(json);
+                }
+
+                const best = this._rankCandidates(pool, duration, meta.album);
+                if (best?.syncedLyrics &&
+                    typeof best.duration === 'number' &&
+                    Math.abs(best.duration - duration) <= 2) {
+                    done();
+                    return;
+                }
+
+                next();
+            });
+        };
+
+        next();
     },
 
     _lyricsDone(key, data) {
