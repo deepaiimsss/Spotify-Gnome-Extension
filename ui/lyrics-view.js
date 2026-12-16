@@ -10,6 +10,9 @@ const GREEN = '#1ed760';
 const TEXT_MAIN = '#f5f7f6';
 const TEXT_DIM = '#c2cbc6';
 
+const OFFSET_STEP = 0.5;
+const OFFSET_BIG = 5;
+
 export const LyricsView = {
 
     _buildLyricsView() {
@@ -70,6 +73,44 @@ export const LyricsView = {
 
         box.add_child(this._lyricsNote);
 
+        // Per-track timing controls. The selected offset is stored in the
+        // lyrics cache, so manual corrections survive track changes/restarts.
+        const offsetRow = new St.BoxLayout({
+            x_align: Clutter.ActorAlign.CENTER,
+            style: 'spacing: 6px;',
+        });
+
+        const offsetButton = (label, callback, extra = '') => {
+            const button = new St.Button({
+                label,
+                can_focus: true,
+                style: `color: ${TEXT_MAIN}; background-color: rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 2px 9px; font-size: 80%; ${extra}`,
+            });
+            button.connect('clicked', callback);
+            return button;
+        };
+
+        this._offsetLabel = new St.Label({
+            text: '0.0s',
+            y_align: Clutter.ActorAlign.CENTER,
+            style: `color: ${TEXT_DIM}; font-size: 80%; width: 44px; text-align: center;`,
+        });
+
+        offsetRow.add_child(offsetButton('−5s',
+            () => this._adjustOffset(-OFFSET_BIG)));
+        offsetRow.add_child(offsetButton('−0.5',
+            () => this._adjustOffset(-OFFSET_STEP)));
+        offsetRow.add_child(offsetButton('Sync',
+            () => this._syncNow(),
+            `color: #04210f; background-color: ${GREEN}; font-weight: bold;`));
+        offsetRow.add_child(this._offsetLabel);
+        offsetRow.add_child(offsetButton('+0.5',
+            () => this._adjustOffset(OFFSET_STEP)));
+        offsetRow.add_child(offsetButton('+5s',
+            () => this._adjustOffset(OFFSET_BIG)));
+
+        box.add_child(offsetRow);
+
         this._lyricsBin = new St.Bin({
             child: box,
             y_align: Clutter.ActorAlign.CENTER,
@@ -125,7 +166,7 @@ export const LyricsView = {
         });
 
         this._lyricsNote.set_text('');
+        this._offsetLabel?.set_text('0.0s');
         this._lyricIdx = null;
     },
 };
-
