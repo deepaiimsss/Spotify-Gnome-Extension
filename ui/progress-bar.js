@@ -2,7 +2,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 const W = 340;
-const KNOB = 12;
+const KNOB = 14;
 
 const BUS_NAME = 'org.mpris.MediaPlayer2.spotify';
 
