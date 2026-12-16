@@ -75,7 +75,7 @@ export const LyricsView = {
 
         // Per-track timing controls. The selected offset is stored in the
         // lyrics cache, so manual corrections survive track changes/restarts.
-        const offsetRow = new St.BoxLayout({
+        this._offsetRow = new St.BoxLayout({
             x_align: Clutter.ActorAlign.CENTER,
             style: 'spacing: 6px;',
         });
@@ -96,20 +96,21 @@ export const LyricsView = {
             style: `color: ${TEXT_DIM}; font-size: 80%; width: 44px; text-align: center;`,
         });
 
-        offsetRow.add_child(offsetButton('−5s',
+        this._offsetRow.add_child(offsetButton('−5s',
             () => this._adjustOffset(-OFFSET_BIG)));
-        offsetRow.add_child(offsetButton('−0.5',
+        this._offsetRow.add_child(offsetButton('−0.5',
             () => this._adjustOffset(-OFFSET_STEP)));
-        offsetRow.add_child(offsetButton('Sync',
+        this._offsetRow.add_child(offsetButton('Sync',
             () => this._syncNow(),
             `color: #04210f; background-color: ${GREEN}; font-weight: bold;`));
-        offsetRow.add_child(this._offsetLabel);
-        offsetRow.add_child(offsetButton('+0.5',
+        this._offsetRow.add_child(this._offsetLabel);
+        this._offsetRow.add_child(offsetButton('+0.5',
             () => this._adjustOffset(OFFSET_STEP)));
-        offsetRow.add_child(offsetButton('+5s',
+        this._offsetRow.add_child(offsetButton('+5s',
             () => this._adjustOffset(OFFSET_BIG)));
 
-        box.add_child(offsetRow);
+        box.add_child(this._offsetRow);
+        this._setLyricsSource('lrclib');
 
         this._lyricsBin = new St.Bin({
             child: box,
@@ -119,6 +120,16 @@ export const LyricsView = {
 
         this._lyricsBin.clip_to_allocation = true;
         this._lyricsBin.hide();
+    },
+
+    _setLyricsSource(source) {
+        this._lyricsSource = source === 'spotify' ? 'spotify' : 'lrclib';
+        if (this._offsetRow) {
+            if (this._lyricsSource === 'lrclib')
+                this._offsetRow.show();
+            else
+                this._offsetRow.hide();
+        }
     },
 
     _setLyricsVisible(on) {
