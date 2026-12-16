@@ -12,7 +12,8 @@ A GNOME Shell extension that brings Spotify playback controls, track information
 - Volume control and mute
 - Synchronized lyric display with automatic highlighting
 - LRCLIB lookup with synced-LRC preference and plain-lyrics fallback
-- Preferences page explaining the active lyrics provider, timing controls, and privacy
+- Preferences for LRCLIB and optional Spotify Scraper provider
+- Spotify session cookie stored in GNOME Keyring (when configured)
 - Local lyrics caching and per-track timing adjustment
 - Track-change detection through Spotify's MPRIS D-Bus interface
 
@@ -22,7 +23,7 @@ A GNOME Shell extension that brings Spotify playback controls, track information
 - Spotify Desktop running with MPRIS support
 - Network access when fetching lyrics from LRCLIB
 
-The extension itself has no Python dependency and does not require Spotify API credentials, a Spotify session cookie, or a separate helper process. Open the extension's Preferences to see provider and privacy information. Spotify Scraper is not implemented in this version.
+LRCLIB works without Python or Spotify credentials. The optional Spotify Scraper provider requires Python, `spotifyscraper` 3.9.2, and `secret-tool` (GNOME Keyring). Configure the executable path and cookie in Preferences. The cookie is stored in GNOME Keyring and is not written to the repository or extension config.
 
 ## Installation
 
@@ -58,6 +59,16 @@ gnome-extensions enable spotify-demo@deep
 ```
 
 Log out and back in if your GNOME session does not reload the extension cleanly.
+
+## Optional Spotify Scraper setup
+
+1. Install `spotifyscraper` 3.9.2 in a Python environment.
+2. Ensure `secret-tool` is installed and GNOME Keyring is unlocked.
+3. Open Preferences → Lyrics, select Spotify Scraper, and enter the full path to the `spotifyscraper` executable (not the Python interpreter).
+4. Save the provider settings.
+5. Paste your own Spotify `sp_dc` session cookie into the password field and choose **Save cookie**. Use **Check** to verify that a credential is stored, or **Remove** to delete it.
+
+The extension invokes `spotifyscraper lyrics TRACK_ID` locally and supplies the cookie through the child process environment. If the provider is not configured or fails, lyrics lookup falls back to LRCLIB. Session cookies grant account access; keep them private and remove them from Keyring when no longer needed.
 
 ## Tests
 
@@ -117,9 +128,9 @@ busctl --user list | grep org.mpris.MediaPlayer2.spotify
 
 ## Security and privacy
 
-- No Spotify password, access token, or session cookie is requested or stored.
-- Spotify Scraper is not currently available; do not provide a session cookie to this version of the extension.
-- Lyrics requests are sent to LRCLIB.
+- The optional Spotify Scraper cookie is stored in GNOME Keyring, not in the repository or plain-text extension config.
+- When Spotify Scraper is selected, the cookie is passed to the local scraper process through its environment.
+- LRCLIB receives track metadata in lookup requests.
 - Track metadata used for lyric lookup (such as title, artist, album, and duration) is included in the LRCLIB query.
 - Album artwork and lyrics are cached locally in the user's cache directory.
 
