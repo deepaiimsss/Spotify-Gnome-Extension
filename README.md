@@ -12,6 +12,7 @@ A GNOME Shell extension that brings Spotify playback controls, track information
 - Volume control and mute
 - Synchronized lyric display with automatic highlighting
 - LRCLIB lookup with synced-LRC preference and plain-lyrics fallback
+- Preferences page explaining the active lyrics provider, timing controls, and privacy
 - Local lyrics caching and per-track timing adjustment
 - Track-change detection through Spotify's MPRIS D-Bus interface
 
@@ -21,7 +22,7 @@ A GNOME Shell extension that brings Spotify playback controls, track information
 - Spotify Desktop running with MPRIS support
 - Network access when fetching lyrics from LRCLIB
 
-The extension itself has no Python dependency and does not require Spotify API credentials, a Spotify session cookie, or a separate helper process.
+The extension itself has no Python dependency and does not require Spotify API credentials, a Spotify session cookie, or a separate helper process. Open the extension's Preferences to see provider and privacy information. Spotify Scraper is not implemented in this version.
 
 ## Installation
 
@@ -117,6 +118,7 @@ busctl --user list | grep org.mpris.MediaPlayer2.spotify
 ## Security and privacy
 
 - No Spotify password, access token, or session cookie is requested or stored.
+- Spotify Scraper is not currently available; do not provide a session cookie to this version of the extension.
 - Lyrics requests are sent to LRCLIB.
 - Track metadata used for lyric lookup (such as title, artist, album, and duration) is included in the LRCLIB query.
 - Album artwork and lyrics are cached locally in the user's cache directory.
