@@ -22,6 +22,9 @@ export const LyricsManager = {
             return;
 
         this._lyricsKey = key;
+        this._seekGeneration = (this._seekGeneration ?? 0) + 1;
+        this._seekPendingAt = 0;
+        this._progressDragging = false;
         this._lyrics = null;
         this._lyricsState = 'idle';
         this._lyricsCancel?.cancel();
