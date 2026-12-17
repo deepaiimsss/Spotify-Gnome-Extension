@@ -412,9 +412,7 @@ export const LyricsManager = {
         this._setLyricsSource(data?.source ?? 'lrclib');
 
         if (!data) {
-            this._showLyricsMessage(
-                'Is gaane ke lyrics nahi mile'
-            );
+            this._showLyricsUnavailable();
             return;
         }
 
