@@ -167,7 +167,12 @@ export const LyricsView = {
         );
         this._lyricsSourceBadge?.show();
         if (this._offsetRow) {
-            if (this._lyricsSource === 'lrclib')
+            const hasLrclibLyrics =
+                this._lyricsSource === 'lrclib' &&
+                this._lyricsState === 'ready' &&
+                Boolean(this._lyrics?.lines?.length);
+
+            if (hasLrclibLyrics)
                 this._offsetRow.show();
             else
                 this._offsetRow.hide();
