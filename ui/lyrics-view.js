@@ -165,6 +165,7 @@ export const LyricsView = {
         this._lyricsSourceBadge?.set_text(
             this._lyricsSource === 'spotify' ? 'Spotify' : 'LRCLIB'
         );
+        this._lyricsSourceBadge?.show();
         if (this._offsetRow) {
             if (this._lyricsSource === 'lrclib')
                 this._offsetRow.show();
@@ -220,5 +221,11 @@ export const LyricsView = {
         this._lyricsNote.set_text('');
         this._offsetLabel?.set_text('0.0s');
         this._lyricIdx = null;
+    },
+
+    _showLyricsUnavailable() {
+        this._showLyricsMessage("Lyrics aren't available for this track.");
+        this._lyricsSourceBadge?.hide();
+        this._offsetRow?.hide();
     },
 };
