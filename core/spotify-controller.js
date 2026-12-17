@@ -43,7 +43,7 @@ export const SpotifyController = {
                     conn.call_finish(res);
                 } catch (e) {
                     console.error(
-                        `spotify-demo: raise failed: ${e.message}`
+                        `spotify-companion: raise failed: ${e.message}`
                     );
                 }
             }
