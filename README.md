@@ -30,7 +30,7 @@ Choose either method below. Both install the same extension.
 
 ### Method 1: Download the ZIP (recommended)
 
-1. Open the [Spotify Companion GitHub repository](https://github.com/deepaiimsss/Spotify-Gnome-Extension).
+1. Open the [Spotify Companion GitHub repository](https://github.com/deepaiimsss/Spotify-Gnome-Extension/tree/gnome-submission).
 2. Select **Code → Download ZIP**.
 3. Extract the downloaded ZIP file.
 4. Open a terminal and change into the extracted project folder (the folder containing `metadata.json`).
@@ -57,7 +57,7 @@ Use this method if you are comfortable with Git and want to update the source wi
 1. Clone the repository and enter its folder:
 
 ```bash
-git clone https://github.com/deepaiimsss/Spotify-Gnome-Extension.git
+git clone --branch gnome-submission https://github.com/deepaiimsss/Spotify-Gnome-Extension.git
 cd Spotify-Gnome-Extension
 ```
 
@@ -112,7 +112,7 @@ gnome-extensions enable spotify-companion@deeptech
 Open a terminal in your cloned repository and run:
 
 ```bash
-git pull origin main
+git pull origin gnome-submission
 gnome-extensions disable spotify-companion@deeptech
 
 gnome-extensions pack --force \
