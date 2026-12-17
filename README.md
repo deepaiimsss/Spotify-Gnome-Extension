@@ -196,8 +196,10 @@ Project layout:
 
 - Lyrics are retrieved from the public LRCLIB API. Synchronized LRC data is preferred; plain lyrics may have approximate timing and cannot provide true line-by-line synchronization.
 - Track metadata such as title, artist, album, and duration is sent to LRCLIB for lyric lookup.
+- The extension writes the current Spotify track URL to the clipboard only when the user presses **Copy link**. Clipboard contents are not read or transmitted.
 - Album artwork and lyrics are cached locally in the user's cache directory.
 - This GNOME submission variant does not access or store Spotify session cookies.
+- Spotify is a third-party service; this extension is not affiliated with or endorsed by Spotify.
 
 ## License
 
