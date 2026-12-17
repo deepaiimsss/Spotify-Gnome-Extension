@@ -547,7 +547,7 @@ export const MenuBuilder = {
             this._glass = false;
 
             console.error(
-                `spotify-demo: real blur failed: ${e.message}`
+                `spotify-companion: real blur failed: ${e.message}`
             );
         }
     },
