@@ -29,7 +29,7 @@ const TEXT_MAIN = '#f5f7f6';
 
 const PANEL_MAX_WIDTH = 260;
 
-export default class SpotifyDemo extends Extension {
+export default class SpotifyCompanion extends Extension {
     enable() {
         this._length = 0;
         this._trackId = null;
@@ -69,7 +69,7 @@ export default class SpotifyDemo extends Extension {
 
         this._cancellable = new Gio.Cancellable();
 
-        this._button = new PanelMenu.Button(0.5, 'Spotify Demo', false);
+        this._button = new PanelMenu.Button(0.5, 'Spotify Companion', false);
         this._button.style =
             'background-color: transparent; border: none; padding: 0 2px;';
 
@@ -229,7 +229,7 @@ export default class SpotifyDemo extends Extension {
 
         const dir = GLib.build_filenamev([
             GLib.get_user_cache_dir(),
-            'spotify-demo-art',
+            'spotify-companion-art',
         ]);
         GLib.mkdir_with_parents(dir, 0o755);
 
@@ -281,7 +281,7 @@ export default class SpotifyDemo extends Extension {
                         Gio.IOErrorEnum.CANCELLED
                     )) {
                         console.error(
-                            `spotify-demo: art download failed: ${e.message}`
+                            `spotify-companion: art download failed: ${e.message}`
                         );
                         this._artFallback(url);
                     }
@@ -304,7 +304,7 @@ export default class SpotifyDemo extends Extension {
             this._setBackdrop(this._makeBlurFile(file));
         } catch (e) {
             console.error(
-                `spotify-demo: backdrop failed: ${e.message}`
+                `spotify-companion: backdrop failed: ${e.message}`
             );
         }
     }
@@ -368,7 +368,7 @@ export default class SpotifyDemo extends Extension {
 // Each module contributes one focused group of methods to the extension class.
 // MenuBuilder owns the menu's shared button/volume/backdrop helper methods.
 Object.assign(
-    SpotifyDemo.prototype,
+    SpotifyCompanion.prototype,
     PlayerPanel,
     MenuBuilder,
     ProgressBar,
