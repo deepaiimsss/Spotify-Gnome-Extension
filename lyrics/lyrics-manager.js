@@ -96,7 +96,7 @@ export const LyricsManager = {
     _lyricsCacheFile(key) {
         const dir = GLib.build_filenamev([
             GLib.get_user_cache_dir(),
-            'spotify-demo-lyrics',
+            'spotify-companion-lyrics',
         ]);
 
         GLib.mkdir_with_parents(dir, 0o755);
@@ -153,7 +153,7 @@ export const LyricsManager = {
             );
         } catch (e) {
             console.error(
-                `spotify-demo: lyrics cache failed: ${e.message}`
+                `spotify-companion: lyrics cache failed: ${e.message}`
             );
         }
     },
@@ -344,7 +344,7 @@ export const LyricsManager = {
 
                 if (err) {
                     failed++;
-                    console.error(`spotify-demo: lyrics request failed: ${err.message}`);
+                    console.error(`spotify-companion: lyrics request failed: ${err.message}`);
                 } else if (Array.isArray(json)) {
                     pool.push(...json);
                 } else if (json && typeof json === 'object' && !json.statusCode) {
