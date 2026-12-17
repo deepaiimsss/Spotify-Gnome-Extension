@@ -1,6 +1,9 @@
 {
   "uuid": "spotify-companion@deeptech",
-  "name": "Spotify GNOME Extension",
-  "description": "A feature-rich GNOME Shell extension for Spotify playback controls, track information, album artwork, and synchronized lyrics.",
-  "shell-version": ["51"]
+  "name": "Spotify Companion",
+  "description": "A GNOME Shell extension for Spotify playback controls, track information, album artwork, and synchronized lyrics using LRCLIB.",
+  "shell-version": [
+    "51"
+  ],
+  "url": "https://github.com/deepaiimsss/Spotify-Gnome-Extension"
 }
